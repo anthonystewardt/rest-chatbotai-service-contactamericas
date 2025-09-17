@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import List
-from schemas.message import MessageCreate
+from app.schemas.message import MessageCreate
 
 class MessagePort(ABC):
     @abstractmethod

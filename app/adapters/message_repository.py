@@ -1,7 +1,7 @@
 from sqlmodel import Session
-from models.message import Message
-from schemas.message import MessageCreate
-from ports.message_port import MessagePort
+from app.models.message import Message
+from app.schemas.message import MessageCreate
+from app.ports.message_port import MessagePort
 from typing import List
 
 class MessageRepository(MessagePort):

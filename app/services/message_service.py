@@ -1,7 +1,7 @@
 from typing import List
-from schemas.message import MessageCreate
-from tasks.send_message import send_whatsapp_message
-from ports.message_port import MessagePort
+from app.schemas.message import MessageCreate
+from app.tasks.send_message import send_whatsapp_message
+from app.ports.message_port import MessagePort
 
 class MessageService:
     def __init__(self, repository: MessagePort):

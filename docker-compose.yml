@@ -2,16 +2,44 @@ services:
   api:
     container_name: fastapi_app
     build: .
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "8000:8000"
     volumes:
-      - ./app:/app
+      - ./:/app                   # monta la raíz
+      - chroma_data:${CHROMA_DIR:-/data/chroma}
     env_file:
       - .env
+    environment:
+      CHROMA_DIR: ${CHROMA_DIR:-/data/chroma}
     depends_on:
-      - db
+      db:
+        condition: service_started
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: celery_worker
+    command: celery -A app.utils.celery_config.celery_app worker --loglevel=INFO -Q whatsapp_queue,assistant_queue
+    volumes:
+      - ./:/app                   # igual que api (corrige el /app/app)
+      - chroma_data:${CHROMA_DIR:-/data/chroma}
+    env_file:
+      - .env
+    environment:
+      CHROMA_DIR: ${CHROMA_DIR:-/data/chroma}
+    depends_on:
       - redis
+      - db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis_broker
+    ports:
+      - "6379:6379"
 
   db:
     image: postgres:15
@@ -26,21 +54,6 @@ services:
     ports:
       - "5432:5432"
 
-  redis:
-    image: redis:7
-    container_name: redis_broker
-    ports:
-      - "6379:6379"
-
-  worker:
-    build: .
-    container_name: celery_worker
-    command: celery -A worker worker --loglevel=info
-    volumes:
-      - ./app:/app
-    depends_on:
-      - redis
-      - db
-
 volumes:
   pgdata:
+  chroma_data:
